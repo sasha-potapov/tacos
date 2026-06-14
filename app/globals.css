@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --notch-size: 28px;
+}
+
+body {
+  background-color: #fffbf3;
+  color: #1e2a33;
+}
+
+/* Signature "order ticket" card: perforated notches on the left and right
+   edges plus a dashed seam, evoking a taco-stand order slip. */
+.ticket-card {
+  position: relative;
+  background: #ffffff;
+  border-radius: 1.25rem;
+  -webkit-mask:
+    radial-gradient(circle var(--notch-size) at 0 50%, transparent 99%, #fff 100%),
+    radial-gradient(circle var(--notch-size) at 100% 50%, transparent 99%, #fff 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.ticket-seam::after {
+  content: "";
+  position: absolute;
+  left: var(--notch-size);
+  right: var(--notch-size);
+  top: 50%;
+  border-top: 2px dashed rgba(12, 74, 110, 0.18);
+  pointer-events: none;
+}
+
+/* Smooth scroll for in-page nav links */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
