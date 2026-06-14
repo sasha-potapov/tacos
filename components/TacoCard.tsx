@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import type { Taco } from "@/data/tacos";
+import { extraToppingsFor, type Taco } from "@/data/tacos";
 import { useCart } from "./CartContext";
 
 const tagStyles: Record<string, string> = {
@@ -11,16 +12,62 @@ const tagStyles: Record<string, string> = {
   New: "bg-ocean-900 text-white",
 };
 
+function ToppingToggle({
+  topping,
+  selected,
+  onToggle,
+}: {
+  topping: string;
+  selected: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onToggle}
+      className={`rounded-full px-2.5 py-1 font-body text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-700 ${
+        selected
+          ? "bg-ocean-500 text-white hover:bg-ocean-600"
+          : "border border-ocean-200 bg-white text-ocean-800 hover:border-ocean-400"
+      }`}
+    >
+      <span aria-hidden="true" className="mr-1">
+        {selected ? "✓" : "+"}
+      </span>
+      {topping}
+    </button>
+  );
+}
+
 export default function TacoCard({ taco }: { taco: Taco }) {
-  const { items, addItem, removeItem } = useCart();
-  const quantity = items[taco.slug] ?? 0;
+  const { addLine } = useCart();
+  const [selected, setSelected] = useState<string[]>(taco.defaultToppings);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const extras = extraToppingsFor(taco);
+
+  const toggle = (topping: string) => {
+    setJustAdded(false);
+    setSelected((prev) =>
+      prev.includes(topping)
+        ? prev.filter((t) => t !== topping)
+        : [...prev, topping]
+    );
+  };
+
+  const handleAdd = () => {
+    addLine(taco.slug, selected);
+    setSelected(taco.defaultToppings);
+    setJustAdded(true);
+  };
 
   return (
     <div className="ticket-card ticket-seam relative flex flex-col overflow-hidden shadow-ticket">
       <div className="relative h-48 w-full">
         <Image
           src={taco.image}
-          alt={`${taco.name} taco with ${taco.toppings.join(", ").toLowerCase()}`}
+          alt={`${taco.name} with ${taco.toppings.join(", ").toLowerCase()}`}
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           className="object-cover"
@@ -44,48 +91,55 @@ export default function TacoCard({ taco }: { taco: Taco }) {
 
         <p className="font-body text-sm text-charcoal/80">{taco.description}</p>
 
-        <ul className="mt-1 flex flex-wrap gap-1.5">
-          {taco.toppings.map((topping) => (
-            <li
-              key={topping}
-              className="rounded-full bg-ocean-50 px-2.5 py-1 font-body text-xs text-ocean-800"
-            >
-              {topping}
-            </li>
-          ))}
-        </ul>
+        <div className="mt-1">
+          <p className="font-body text-xs font-semibold uppercase tracking-wide text-ocean-700">
+            Toppings
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {taco.toppings.map((topping) => (
+              <ToppingToggle
+                key={topping}
+                topping={topping}
+                selected={selected.includes(topping)}
+                onToggle={() => toggle(topping)}
+              />
+            ))}
+          </div>
+        </div>
 
-        <div className="mt-auto flex items-center justify-between pt-4">
-          {quantity === 0 ? (
-            <button
-              type="button"
-              onClick={() => addItem(taco.slug)}
-              className="w-full rounded-full bg-ocean-500 px-4 py-2 font-body text-sm font-semibold text-white transition-colors hover:bg-ocean-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-700"
-            >
-              Add to order
-            </button>
-          ) : (
-            <div className="flex w-full items-center justify-between rounded-full border border-ocean-200 bg-ocean-50 px-2 py-1">
-              <button
-                type="button"
-                aria-label={`Remove one ${taco.name} taco`}
-                onClick={() => removeItem(taco.slug)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-700"
-              >
-                &minus;
-              </button>
-              <span className="font-body text-sm font-semibold text-ocean-900">
-                {quantity} in order
-              </span>
-              <button
-                type="button"
-                aria-label={`Add one more ${taco.name} taco`}
-                onClick={() => addItem(taco.slug)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-700"
-              >
-                +
-              </button>
+        {extras.length > 0 && (
+          <div>
+            <p className="font-body text-xs font-semibold uppercase tracking-wide text-charcoal/50">
+              Add extras
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {extras.map((topping) => (
+                <ToppingToggle
+                  key={topping}
+                  topping={topping}
+                  selected={selected.includes(topping)}
+                  onToggle={() => toggle(topping)}
+                />
+              ))}
             </div>
+          </div>
+        )}
+
+        <div className="mt-auto pt-4">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="w-full rounded-full bg-ocean-500 px-4 py-2 font-body text-sm font-semibold text-white transition-colors hover:bg-ocean-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ocean-700"
+          >
+            Add to order
+          </button>
+          {justAdded && (
+            <p
+              role="status"
+              className="mt-2 text-center font-body text-xs font-medium text-ocean-700"
+            >
+              Added to your order — tweak the toppings to add another.
+            </p>
           )}
         </div>
       </div>

@@ -23,7 +23,7 @@ const steps = [
 ];
 
 export default function HomePage() {
-  const featured = tacos.filter((taco) => taco.tag === "Popular" || taco.tag === "New");
+  const featured = tacos;
 
   return (
     <>
