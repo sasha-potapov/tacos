@@ -1,9 +1,11 @@
 # Ola Tacos
 
 A small taco kitchen & delivery website built with **Next.js 14 (App Router)**,
-**TypeScript**, and **Tailwind CSS**. The current menu has six tacos with
-fixed toppings, and a simple client-side cart (saved to `localStorage`) lets
-visitors build an order before "placing" it.
+**TypeScript**, and **Tailwind CSS**. The menu has two signature tacos with
+customizable toppings — diners toggle the default toppings off or add extras
+from the catalog before adding each taco to their order. A client-side cart
+(saved to `localStorage`) holds each configured taco as its own line, so the
+same taco can be ordered more than once with different toppings.
 
 ## Project structure
 
@@ -18,7 +20,7 @@ app/
 components/
   Header.tsx, Footer.tsx, Hero.tsx, TacoCard.tsx, WaveDivider.tsx, CartContext.tsx
 data/
-  tacos.ts           Menu data (name, description, toppings, price, image)
+  tacos.ts           Menu data + topping catalog (toppings, defaultToppings, price)
 ```
 
 ## Getting started locally
@@ -43,9 +45,12 @@ images yourself, add the file to `public/` and reference it with a path like
 ## Editing the menu
 
 All taco data lives in `data/tacos.ts`. Each entry has a `slug`, `name`,
-`description`, `toppings` list, `price`, optional `tag`
-(`"Popular" | "Spicy" | "Vegetarian" | "New"`), and `image` URL. Add, remove,
-or edit entries and the menu page / homepage / cart update automatically.
+`description`, a `toppings` list (the toppings featured for that taco),
+`defaultToppings` (the subset switched on by default), a `price`, an optional
+`tag` (`"Popular" | "Spicy" | "Vegetarian" | "New"`), and an `image` URL. The
+shared `allToppings` catalog backs the "Add extras" choices — any catalog
+topping a taco doesn't already feature is offered as an extra. Add, remove, or
+edit entries and the menu page / homepage / cart update automatically.
 
 ## Deploying to Vercel
 

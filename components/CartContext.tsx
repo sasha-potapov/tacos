@@ -7,15 +7,24 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { tacos } from "@/data/tacos";
+import { allToppings, tacos } from "@/data/tacos";
 
-type CartItems = Record<string, number>;
+export type CartLine = {
+  /** Unique id for this configured line. */
+  id: string;
+  /** Taco kind (matches a `Taco.slug`). */
+  slug: string;
+  /** Selected toppings, normalized to catalog order. */
+  toppings: string[];
+  quantity: number;
+};
 
 type CartContextValue = {
-  items: CartItems;
-  addItem: (slug: string) => void;
-  removeItem: (slug: string) => void;
-  setQuantity: (slug: string, quantity: number) => void;
+  lines: CartLine[];
+  addLine: (slug: string, toppings: string[]) => void;
+  removeLine: (id: string) => void;
+  incrementLine: (id: string) => void;
+  decrementLine: (id: string) => void;
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
@@ -23,10 +32,40 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "ola-tacos-cart";
+const STORAGE_KEY = "ola-tacos-cart-v2";
+
+// Keep toppings in a stable, catalog-defined order so two selections with the
+// same toppings compare equal regardless of the order they were picked in.
+function normalizeToppings(toppings: string[]): string[] {
+  const unique = Array.from(new Set(toppings));
+  return allToppings.filter((topping) => unique.includes(topping));
+}
+
+function sameToppings(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((topping, i) => topping === b[i]);
+}
+
+function createId(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
+    return crypto.randomUUID();
+  }
+  return `line-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function isCartLine(value: unknown): value is CartLine {
+  if (typeof value !== "object" || value === null) return false;
+  const line = value as Record<string, unknown>;
+  return (
+    typeof line.id === "string" &&
+    typeof line.slug === "string" &&
+    Array.isArray(line.toppings) &&
+    line.toppings.every((t) => typeof t === "string") &&
+    typeof line.quantity === "number"
+  );
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItems>({});
+  const [lines, setLines] = useState<CartLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   // Load any saved cart on first render (client-only).
@@ -34,7 +73,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        setItems(JSON.parse(saved) as CartItems);
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setLines(parsed.filter(isCartLine));
+        }
       }
     } catch {
       // Ignore unreadable storage and start with an empty cart.
@@ -45,54 +87,70 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Persist whenever the cart changes, after the initial load.
   useEffect(() => {
     if (!hydrated) return;
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-  }, [items, hydrated]);
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  }, [lines, hydrated]);
 
-  const addItem = (slug: string) => {
-    setItems((prev) => ({ ...prev, [slug]: (prev[slug] ?? 0) + 1 }));
-  };
-
-  const removeItem = (slug: string) => {
-    setItems((prev) => {
-      const next = { ...prev };
-      if (!next[slug]) return prev;
-      if (next[slug] <= 1) {
-        delete next[slug];
-      } else {
-        next[slug] -= 1;
+  const addLine = (slug: string, toppings: string[]) => {
+    const normalized = normalizeToppings(toppings);
+    setLines((prev) => {
+      // Merge into an existing line if the exact same taco + toppings is already
+      // in the cart; otherwise add a new configured line.
+      const existing = prev.find(
+        (line) => line.slug === slug && sameToppings(line.toppings, normalized)
+      );
+      if (existing) {
+        return prev.map((line) =>
+          line.id === existing.id
+            ? { ...line, quantity: line.quantity + 1 }
+            : line
+        );
       }
-      return next;
+      return [
+        ...prev,
+        { id: createId(), slug, toppings: normalized, quantity: 1 },
+      ];
     });
   };
 
-  const setQuantity = (slug: string, quantity: number) => {
-    setItems((prev) => {
-      const next = { ...prev };
-      if (quantity <= 0) {
-        delete next[slug];
-      } else {
-        next[slug] = quantity;
-      }
-      return next;
-    });
+  const removeLine = (id: string) => {
+    setLines((prev) => prev.filter((line) => line.id !== id));
   };
 
-  const clearCart = () => setItems({});
+  const incrementLine = (id: string) => {
+    setLines((prev) =>
+      prev.map((line) =>
+        line.id === id ? { ...line, quantity: line.quantity + 1 } : line
+      )
+    );
+  };
 
-  const totalItems = Object.values(items).reduce((sum, qty) => sum + qty, 0);
+  const decrementLine = (id: string) => {
+    setLines((prev) =>
+      prev.flatMap((line) => {
+        if (line.id !== id) return [line];
+        if (line.quantity <= 1) return [];
+        return [{ ...line, quantity: line.quantity - 1 }];
+      })
+    );
+  };
 
-  const totalPrice = Object.entries(items).reduce((sum, [slug, qty]) => {
-    const taco = tacos.find((t) => t.slug === slug);
-    return sum + (taco ? taco.price * qty : 0);
+  const clearCart = () => setLines([]);
+
+  const totalItems = lines.reduce((sum, line) => sum + line.quantity, 0);
+
+  const totalPrice = lines.reduce((sum, line) => {
+    const taco = tacos.find((t) => t.slug === line.slug);
+    return sum + (taco ? taco.price * line.quantity : 0);
   }, 0);
 
   return (
     <CartContext.Provider
       value={{
-        items,
-        addItem,
-        removeItem,
-        setQuantity,
+        lines,
+        addLine,
+        removeLine,
+        incrementLine,
+        decrementLine,
         clearCart,
         totalItems,
         totalPrice,

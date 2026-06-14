@@ -9,16 +9,15 @@ import { tacos } from "@/data/tacos";
 const DELIVERY_FEE = 2.5;
 
 export default function CartPage() {
-  const { items, addItem, removeItem, clearCart, totalPrice } = useCart();
+  const { lines, incrementLine, decrementLine, removeLine, clearCart, totalPrice } =
+    useCart();
   const [placed, setPlaced] = useState(false);
 
-  const entries = Object.entries(items)
-    .map(([slug, quantity]) => ({
-      taco: tacos.find((t) => t.slug === slug),
-      quantity,
-    }))
-    .filter((entry): entry is { taco: (typeof tacos)[number]; quantity: number } =>
-      Boolean(entry.taco)
+  const entries = lines
+    .map((line) => ({ line, taco: tacos.find((t) => t.slug === line.slug) }))
+    .filter(
+      (entry): entry is { line: (typeof lines)[number]; taco: (typeof tacos)[number] } =>
+        Boolean(entry.taco)
     );
 
   const isEmpty = entries.length === 0;
@@ -72,53 +71,72 @@ export default function CartPage() {
         ) : (
           <div className="mt-10 grid gap-10 lg:grid-cols-3">
             <ul className="space-y-4 lg:col-span-2">
-              {entries.map(({ taco, quantity }) => (
+              {entries.map(({ line, taco }) => (
                 <li
-                  key={taco.slug}
-                  className="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"
+                  key={line.id}
+                  className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm"
                 >
                   <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl">
                     <Image
                       src={taco.image}
-                      alt={`${taco.name} taco`}
+                      alt={`${taco.name}`}
                       fill
                       sizes="64px"
                       className="object-cover"
                     />
                   </div>
 
-                  <div className="flex-1">
-                    <p className="font-display font-bold text-ocean-900">{taco.name}</p>
-                    <p className="font-body text-sm text-charcoal/70">
-                      ${taco.price.toFixed(2)} each
+                  <div className="flex flex-1 flex-col gap-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-display font-bold text-ocean-900">{taco.name}</p>
+                        <p className="font-body text-sm text-charcoal/70">
+                          ${taco.price.toFixed(2)} each
+                        </p>
+                      </div>
+                      <p className="font-display font-bold text-ocean-900">
+                        ${(taco.price * line.quantity).toFixed(2)}
+                      </p>
+                    </div>
+
+                    <p className="font-body text-xs text-charcoal/70">
+                      {line.toppings.length > 0
+                        ? line.toppings.join(", ")
+                        : "No toppings"}
                     </p>
-                  </div>
 
-                  <div className="flex items-center gap-2 rounded-full border border-ocean-200 bg-ocean-50 px-2 py-1">
-                    <button
-                      type="button"
-                      aria-label={`Remove one ${taco.name}`}
-                      onClick={() => removeItem(taco.slug)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100"
-                    >
-                      &minus;
-                    </button>
-                    <span className="w-6 text-center font-body text-sm font-semibold text-ocean-900">
-                      {quantity}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`Add one more ${taco.name}`}
-                      onClick={() => addItem(taco.slug)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100"
-                    >
-                      +
-                    </button>
-                  </div>
+                    <div className="mt-1 flex items-center justify-between">
+                      <div className="flex items-center gap-2 rounded-full border border-ocean-200 bg-ocean-50 px-2 py-1">
+                        <button
+                          type="button"
+                          aria-label={`Remove one ${taco.name}`}
+                          onClick={() => decrementLine(line.id)}
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100"
+                        >
+                          &minus;
+                        </button>
+                        <span className="w-6 text-center font-body text-sm font-semibold text-ocean-900">
+                          {line.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`Add one more ${taco.name}`}
+                          onClick={() => incrementLine(line.id)}
+                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold text-ocean-700 shadow-sm transition-colors hover:bg-ocean-100"
+                        >
+                          +
+                        </button>
+                      </div>
 
-                  <p className="w-16 text-right font-display font-bold text-ocean-900">
-                    ${(taco.price * quantity).toFixed(2)}
-                  </p>
+                      <button
+                        type="button"
+                        onClick={() => removeLine(line.id)}
+                        className="font-body text-xs font-medium text-charcoal/60 underline-offset-2 transition-colors hover:text-chili-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
