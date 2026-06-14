@@ -23,7 +23,7 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "ola-tacos-cart";
+const STORAGE_KEY = "austins-best-tacos-cart";
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItems>({});
@@ -34,6 +34,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
+        // One-time hydration from persisted storage on mount; running this in an
+        // effect (rather than lazy initial state) keeps server and client markup
+        // in sync and avoids a hydration mismatch.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setItems(JSON.parse(saved) as CartItems);
       }
     } catch {
