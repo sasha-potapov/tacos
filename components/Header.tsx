@@ -17,10 +17,10 @@ export default function Header() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2">
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ocean-500 font-display text-lg font-bold text-white">
-            OT
+            AT
           </span>
           <span className="font-display text-xl font-bold tracking-tight text-ocean-900">
-            Ola Tacos
+            Austin&apos;s best tacos
           </span>
         </Link>
 

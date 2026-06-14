@@ -1,6 +1,6 @@
-# Ola Tacos
+# Austin's best tacos
 
-A small taco kitchen & delivery website built with **Next.js 14 (App Router)**,
+A small taco kitchen & delivery website built with **Next.js 16 (App Router)**,
 **TypeScript**, and **Tailwind CSS**. The current menu has six tacos with
 fixed toppings, and a simple client-side cart (saved to `localStorage`) lets
 visitors build an order before "placing" it.
@@ -23,7 +23,7 @@ data/
 
 ## Getting started locally
 
-Requires Node.js 18.18+ (Node 20 recommended).
+Requires Node.js 20.9+ (Node 24 LTS recommended).
 
 ```bash
 npm install
@@ -65,7 +65,7 @@ From inside this project folder:
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Ola Tacos site"
+git commit -m "Initial commit: Austin's best tacos site"
 git branch -M main
 git remote add origin https://github.com/sasha-potapov/tacos.git
 git push -u origin main
