@@ -25,13 +25,13 @@ export default function AboutPage() {
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-ocean-100 px-4 py-1.5 font-body text-sm font-semibold text-ocean-800">
-              📍 About Ola Tacos
+              📍 About Austin&apos;s best tacos
             </span>
             <h1 className="mt-4 font-display text-4xl font-bold text-ocean-900 sm:text-5xl">
               A small kitchen, cooking close to home.
             </h1>
             <p className="mt-4 font-body text-charcoal/80">
-              Ola Tacos started as a single grill and a short menu of tacos
+              Austin&apos;s best tacos started as a single grill and a short menu of tacos
               worth riding across town for. We keep the menu small so every
               order is cooked fresh, folded by hand, and out the door while
               it&apos;s still hot.

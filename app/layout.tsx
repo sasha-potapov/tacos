@@ -18,9 +18,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Ola Tacos | Fresh tacos, delivered",
+  title: "Austin's best tacos | Fresh tacos, delivered",
   description:
-    "Ola Tacos is a small-batch taco kitchen with fast local delivery. Hand-folded tacos with bold toppings, cooked to order.",
+    "Austin's best tacos is a small-batch taco kitchen with fast local delivery. Hand-folded tacos with bold toppings, cooked to order.",
 };
 
 export default function RootLayout({

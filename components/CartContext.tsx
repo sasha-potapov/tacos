@@ -32,7 +32,7 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | undefined>(undefined);
 
-const STORAGE_KEY = "ola-tacos-cart-v2";
+const STORAGE_KEY = "austins-best-tacos-cart-v2";
 
 // Keep toppings in a stable, catalog-defined order so two selections with the
 // same toppings compare equal regardless of the order they were picked in.
@@ -75,6 +75,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (saved) {
         const parsed: unknown = JSON.parse(saved);
         if (Array.isArray(parsed)) {
+          // One-time hydration from persisted storage on mount; running this in
+          // an effect (rather than lazy initial state) keeps server and client
+          // markup in sync and avoids a hydration mismatch.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setLines(parsed.filter(isCartLine));
         }
       }
